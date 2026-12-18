@@ -31,21 +31,31 @@ keep showing old copies of pages you visited before).
 
 ## Rebuilding the blog
 
-You need the two backup files, which are **not** in this repo: the SQL dump
-(`cervejar_wrd2.sql`) and `wp-content-blogcervejarte-24set2019.tar.gz`. No PHP or
-database is used. From the repo root, with the backups one folder up:
+Every rebuild (also for a new post in `tools/posts/` or a change to the style or
+menu) reads the WordPress backup, which is **not** in this repo: the SQL dump
+`cervejar_wrd2.sql` and `wp-content-blogcervejarte-24set2019.tar.gz`, kept in
+`~/Documents/backups/cervejarte_wordpress_2019/`. No PHP or database is used.
+
+From the repo root:
 
 ```bash
-mkdir -p /tmp/wp-extract && tar -xzf ../wp-content-blogcervejarte-24set2019.tar.gz -C /tmp/wp-extract wp-content/uploads
+BACKUPS=~/Documents/backups/cervejarte_wordpress_2019
 ```
 
 ```bash
-python3 -I tools/parse_sql.py ../cervejar_wrd2.sql /tmp/wp-data.json
+mkdir -p /tmp/wp-extract && tar -xzf "$BACKUPS/wp-content-blogcervejarte-24set2019.tar.gz" -C /tmp/wp-extract wp-content/uploads
+```
+
+```bash
+python3 -I tools/parse_sql.py "$BACKUPS/cervejar_wrd2.sql" /tmp/wp-data.json
 ```
 
 ```bash
 python3 -I tools/build_site.py /tmp/wp-data.json /tmp/wp-extract/wp-content/uploads .
 ```
+
+The first two steps only need to run once per restart of the Mac (until `/tmp`
+is cleared); after that, the last command alone rebuilds the site.
 
 A rebuild replaces only `blog/`. It leaves the rest of the repo alone (including
 `tools/`), and it only rewrites `index.html` / `404.html` at the root if they are
